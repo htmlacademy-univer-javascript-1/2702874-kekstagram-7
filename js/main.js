@@ -1,6 +1,7 @@
 import {createPhotos} from './data.js';
 import {renderThumbnails} from './render-thumbnails.js';
 import {openBigPicture} from './big-picture.js';
+import {initUploadForm} from './upload-form.js';
 
 const photos = createPhotos();
 const picturesContainer = document.querySelector('.pictures');
@@ -19,3 +20,5 @@ picturesContainer.addEventListener('click', (evt) => {
     }
   }
 });
+
+initUploadForm();
