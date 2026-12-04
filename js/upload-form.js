@@ -1,5 +1,6 @@
 import {Scale} from './scale.js';
 import {Effects} from './effects.js';
+import {sendData} from './api.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = document.querySelector('.img-upload__input');
@@ -7,6 +8,7 @@ const uploadOverlay = document.querySelector('.img-upload__overlay');
 const uploadCancel = document.querySelector('.img-upload__cancel');
 const hashtagInput = document.querySelector('.text__hashtags');
 const descriptionInput = document.querySelector('.text__description');
+const submitButton = document.querySelector('.img-upload__submit');
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -104,15 +106,19 @@ const onDocumentKeydown = (evt) => {
   }
 };
 
-function closeUploadForm() {
-  uploadOverlay.classList.add('hidden');
-  document.body.classList.remove('modal-open');
-
+const resetForm = () => {
   uploadForm.reset();
   uploadInput.value = '';
   pristine.reset();
   Scale.reset();
   Effects.reset();
+};
+
+function closeUploadForm() {
+  uploadOverlay.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+
+  resetForm();
 
   uploadCancel.removeEventListener('click', closeUploadForm);
   document.removeEventListener('keydown', onDocumentKeydown);
@@ -128,9 +134,90 @@ const onUploadInputChange = () => {
   }
 };
 
+const showSuccessMessage = () => {
+  const successTemplate = document.querySelector('#success').content.cloneNode(true);
+  const successMessage = successTemplate.querySelector('.success');
+
+  document.body.append(successMessage);
+
+  function onEscapeKey(evt) {
+    if (isEscapeKey(evt)) {
+      evt.preventDefault();
+      onSuccessButtonClick();
+    }
+  }
+
+  function onOutsideClick(evt) {
+    if (!evt.target.closest('.success__inner')) {
+      onSuccessButtonClick();
+    }
+  }
+
+  function onSuccessButtonClick() {
+    successMessage.remove();
+    document.removeEventListener('keydown', onEscapeKey);
+    document.removeEventListener('click', onOutsideClick);
+  }
+
+  successMessage.querySelector('.success__button').addEventListener('click', onSuccessButtonClick);
+  document.addEventListener('keydown', onEscapeKey);
+  document.addEventListener('click', onOutsideClick);
+};
+
+const showErrorMessage = () => {
+  const errorTemplate = document.querySelector('#error').content.cloneNode(true);
+  const errorMessage = errorTemplate.querySelector('.error');
+
+  document.body.append(errorMessage);
+
+  function onEscapeKey(evt) {
+    if (isEscapeKey(evt)) {
+      evt.preventDefault();
+      onErrorButtonClick();
+    }
+  }
+
+  function onOutsideClick(evt) {
+    if (!evt.target.closest('.error__inner')) {
+      onErrorButtonClick();
+    }
+  }
+
+  function onErrorButtonClick() {
+    errorMessage.remove();
+    document.removeEventListener('keydown', onEscapeKey);
+    document.removeEventListener('click', onOutsideClick);
+  }
+
+  errorMessage.querySelector('.error__button').addEventListener('click', onErrorButtonClick);
+  document.addEventListener('keydown', onEscapeKey);
+  document.addEventListener('click', onOutsideClick);
+};
+
+const blockSubmitButton = () => {
+  submitButton.disabled = true;
+  submitButton.textContent = 'Отправляю...';
+};
+
+const unblockSubmitButton = () => {
+  submitButton.disabled = false;
+  submitButton.textContent = 'Опубликовать';
+};
+
 const onFormSubmit = (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+  evt.preventDefault();
+
+  if (pristine.validate()) {
+    blockSubmitButton();
+    sendData(new FormData(uploadForm))
+      .then(() => {
+        closeUploadForm();
+        showSuccessMessage();
+      })
+      .catch(() => {
+        showErrorMessage();
+      })
+      .finally(unblockSubmitButton);
   }
 };
 
