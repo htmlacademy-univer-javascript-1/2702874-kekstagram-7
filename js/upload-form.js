@@ -1,3 +1,6 @@
+import {Scale} from './scale.js';
+import {Effects} from './effects.js';
+
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = document.querySelector('.img-upload__input');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
@@ -108,6 +111,8 @@ function closeUploadForm() {
   uploadForm.reset();
   uploadInput.value = '';
   pristine.reset();
+  Scale.reset();
+  Effects.reset();
 
   uploadCancel.removeEventListener('click', closeUploadForm);
   document.removeEventListener('keydown', onDocumentKeydown);
@@ -132,6 +137,8 @@ const onFormSubmit = (evt) => {
 const initUploadForm = () => {
   uploadInput.addEventListener('change', onUploadInputChange);
   uploadForm.addEventListener('submit', onFormSubmit);
+  Scale.init();
+  Effects.init();
 };
 
 export {initUploadForm};
