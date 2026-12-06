@@ -9,6 +9,8 @@ const uploadCancel = document.querySelector('.img-upload__cancel');
 const hashtagInput = document.querySelector('.text__hashtags');
 const descriptionInput = document.querySelector('.text__description');
 const submitButton = document.querySelector('.img-upload__submit');
+const previewImage = document.querySelector('.img-upload__preview img');
+const effectPreviews = document.querySelectorAll('.effects__preview');
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -112,6 +114,10 @@ const resetForm = () => {
   pristine.reset();
   Scale.reset();
   Effects.reset();
+  previewImage.src = 'img/upload-default-image.jpg';
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = '';
+  });
 };
 
 function closeUploadForm() {
@@ -126,6 +132,14 @@ function closeUploadForm() {
 
 const onUploadInputChange = () => {
   if (uploadInput.files.length > 0) {
+    const file = uploadInput.files[0];
+    const fileURL = URL.createObjectURL(file);
+
+    previewImage.src = fileURL;
+    effectPreviews.forEach((preview) => {
+      preview.style.backgroundImage = `url(${fileURL})`;
+    });
+
     uploadOverlay.classList.remove('hidden');
     document.body.classList.add('modal-open');
 
