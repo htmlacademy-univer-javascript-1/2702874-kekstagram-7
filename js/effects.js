@@ -50,84 +50,85 @@ const EFFECTS = {
 };
 
 const Effects = {
-  _currentEffect: 'none',
-  _slider: null,
-  _preview: null,
-  _levelValue: null,
-  _effectLevelContainer: null,
+  currentEffect: 'none',
+  slider: null,
+  previewElement: null,
+  levelValueElement: null,
+  effectLevelContainerElement: null,
+  sliderElement: null,
 
   init() {
-    this._preview = document.querySelector('.img-upload__preview img');
-    this._levelValue = document.querySelector('.effect-level__value');
-    this._effectLevelContainer = document.querySelector('.img-upload__effect-level');
-    this._sliderElement = document.querySelector('.effect-level__slider');
+    this.previewElement = document.querySelector('.img-upload__preview img');
+    this.levelValueElement = document.querySelector('.effect-level__value');
+    this.effectLevelContainerElement = document.querySelector('.img-upload__effect-level');
+    this.sliderElement = document.querySelector('.effect-level__slider');
 
-    this._initSlider();
-    this._bindEvents();
+    this.initSlider();
+    this.bindEvents();
     this.reset();
   },
 
-  _initSlider() {
-    this._slider = noUiSlider.create(this._sliderElement, {
+  initSlider() {
+    this.slider = noUiSlider.create(this.sliderElement, {
       range: { min: 0, max: 100 },
       start: 100,
       step: 1,
       connect: 'lower'
     });
 
-    this._slider.on('update', () => {
-      const value = parseFloat(this._slider.get());
-      const effect = EFFECTS[this._currentEffect];
+    this.slider.on('update', () => {
+      const value = parseFloat(this.slider.get());
+      const effect = EFFECTS[this.currentEffect];
       const formattedValue = effect.format(value);
 
-      this._levelValue.value = formattedValue;
-      this._applyEffect(formattedValue);
+      this.levelValueElement.value = formattedValue;
+      this.applyEffect(formattedValue);
     });
   },
 
-  _bindEvents() {
-    const effectRadios = document.querySelectorAll('.effects__radio');
-    effectRadios.forEach((radio) => {
-      radio.addEventListener('change', (evt) => {
-        this._currentEffect = evt.target.value;
-        this._updateSlider();
+  bindEvents() {
+    const effectRadioElements = document.querySelectorAll('.effects__radio');
+    effectRadioElements.forEach((radioElement) => {
+      radioElement.addEventListener('change', (evt) => {
+        this.currentEffect = evt.target.value;
+        this.updateSlider();
       });
     });
   },
 
-  _updateSlider() {
-    const effect = EFFECTS[this._currentEffect];
+  updateSlider() {
+    const effect = EFFECTS[this.currentEffect];
 
-    if (this._currentEffect === 'none') {
-      this._effectLevelContainer.classList.add('hidden');
-      this._preview.style.filter = '';
+    if (this.currentEffect === 'none') {
+      this.effectLevelContainerElement.classList.add('hidden');
+      this.previewElement.style.filter = '';
       return;
     }
 
-    this._effectLevelContainer.classList.remove('hidden');
+    this.effectLevelContainerElement.classList.remove('hidden');
 
-    this._slider.updateOptions({
+    this.slider.updateOptions({
       range: { min: effect.min, max: effect.max },
       start: effect.start,
       step: effect.step
     });
   },
 
-  _applyEffect(value) {
-    const effect = EFFECTS[this._currentEffect];
+  applyEffect(value) {
+    const effect = EFFECTS[this.currentEffect];
 
-    if (this._currentEffect === 'none') {
-      this._preview.style.filter = '';
+    if (this.currentEffect === 'none') {
+      this.previewElement.style.filter = '';
       return;
     }
 
-    this._preview.style.filter = effect.filter(value);
+    this.previewElement.style.filter = effect.filter(value);
   },
 
   reset() {
-    this._currentEffect = 'none';
+    this.currentEffect = 'none';
     document.querySelector('#effect-none').checked = true;
-    this._updateSlider();
+    this.updateSlider();
   }
 };
 

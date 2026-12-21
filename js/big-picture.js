@@ -1,56 +1,57 @@
-const bigPicture = document.querySelector('.big-picture');
-const bigPictureImg = bigPicture.querySelector('.big-picture__img img');
-const likesCount = bigPicture.querySelector('.likes-count');
-const socialCaption = bigPicture.querySelector('.social__caption');
-const commentsContainer = bigPicture.querySelector('.social__comments');
-const shownCommentsCountElement = bigPicture.querySelector('.social__comment-shown-count');
-const totalCommentsCountElement = bigPicture.querySelector('.social__comment-total-count');
-const commentsLoader = bigPicture.querySelector('.comments-loader');
-const bigPictureCancel = bigPicture.querySelector('.big-picture__cancel');
-
 const COMMENTS_PER_LOAD = 5;
+
+const bigPictureElement = document.querySelector('.big-picture');
+const bigPictureImageElement = bigPictureElement.querySelector('.big-picture__img img');
+const likesCountElement = bigPictureElement.querySelector('.likes-count');
+const socialCaptionElement = bigPictureElement.querySelector('.social__caption');
+const commentsContainerElement = bigPictureElement.querySelector('.social__comments');
+const shownCommentsCountElement = bigPictureElement.querySelector('.social__comment-shown-count');
+const totalCommentsCountElement = bigPictureElement.querySelector('.social__comment-total-count');
+const commentsLoaderElement = bigPictureElement.querySelector('.comments-loader');
+const bigPictureCancelElement = bigPictureElement.querySelector('.big-picture__cancel');
 
 let currentComments = [];
 let shownCommentsCount = 0;
+let documentKeydownHandler = null;
 
 const createCommentElement = (comment) => {
   const commentElement = document.createElement('li');
   commentElement.classList.add('social__comment');
 
-  const avatar = document.createElement('img');
-  avatar.classList.add('social__picture');
-  avatar.src = comment.avatar;
-  avatar.alt = comment.name;
-  avatar.width = 35;
-  avatar.height = 35;
+  const avatarElement = document.createElement('img');
+  avatarElement.classList.add('social__picture');
+  avatarElement.src = comment.avatar;
+  avatarElement.alt = comment.name;
+  avatarElement.width = 35;
+  avatarElement.height = 35;
 
-  const text = document.createElement('p');
-  text.classList.add('social__text');
-  text.textContent = comment.message;
+  const textElement = document.createElement('p');
+  textElement.classList.add('social__text');
+  textElement.textContent = comment.message;
 
-  commentElement.append(avatar, text);
+  commentElement.append(avatarElement, textElement);
 
   return commentElement;
 };
 
 const renderComments = () => {
-  commentsContainer.innerHTML = '';
+  commentsContainerElement.innerHTML = '';
 
-  const fragment = document.createDocumentFragment();
+  const commentsFragment = document.createDocumentFragment();
   const commentsToShow = currentComments.slice(0, shownCommentsCount);
 
   commentsToShow.forEach((comment) => {
-    fragment.append(createCommentElement(comment));
+    commentsFragment.append(createCommentElement(comment));
   });
-  commentsContainer.append(fragment);
+  commentsContainerElement.append(commentsFragment);
 
   shownCommentsCountElement.textContent = shownCommentsCount;
   totalCommentsCountElement.textContent = currentComments.length;
 
   if (shownCommentsCount >= currentComments.length) {
-    commentsLoader.classList.add('hidden');
+    commentsLoaderElement.classList.add('hidden');
   } else {
-    commentsLoader.classList.remove('hidden');
+    commentsLoaderElement.classList.remove('hidden');
   }
 };
 
@@ -62,38 +63,40 @@ const onCommentsLoaderClick = () => {
   renderComments();
 };
 
-commentsLoader.addEventListener('click', onCommentsLoaderClick);
+commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
 
-const onDocumentKeydown = (evt) => {
-  if (evt.key === 'Escape') {
-    evt.preventDefault();
-    closeBigPicture();
-  }
-};
-
-function closeBigPicture() {
-  bigPicture.classList.add('hidden');
+const closeBigPicture = () => {
+  bigPictureElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
-}
+  document.removeEventListener('keydown', documentKeydownHandler);
+  documentKeydownHandler = null;
+};
 
 const onBigPictureCancelClick = () => {
   closeBigPicture();
 };
 
-bigPictureCancel.addEventListener('click', onBigPictureCancelClick);
-document.addEventListener('keydown', onDocumentKeydown);
+bigPictureCancelElement.addEventListener('click', onBigPictureCancelClick);
 
 const openBigPicture = (photo) => {
-  bigPicture.classList.remove('hidden');
+  bigPictureElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
 
-  bigPictureImg.src = photo.url;
-  bigPictureImg.alt = photo.description;
-  likesCount.textContent = photo.likes;
-  socialCaption.textContent = photo.description;
+  bigPictureImageElement.src = photo.url;
+  bigPictureImageElement.alt = photo.description;
+  likesCountElement.textContent = photo.likes;
+  socialCaptionElement.textContent = photo.description;
 
   currentComments = photo.comments;
   shownCommentsCount = Math.min(COMMENTS_PER_LOAD, currentComments.length);
+
+  documentKeydownHandler = (evt) => {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      closeBigPicture();
+    }
+  };
+  document.addEventListener('keydown', documentKeydownHandler);
 
   renderComments();
 };

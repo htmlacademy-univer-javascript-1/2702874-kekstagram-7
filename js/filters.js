@@ -8,26 +8,26 @@ const RANDOM_PHOTOS_COUNT = 10;
 const DEBOUNCE_DELAY = 500;
 
 const filtersElement = document.querySelector('.img-filters');
-const filtersForm = filtersElement.querySelector('.img-filters__form');
+const filtersFormElement = filtersElement.querySelector('.img-filters__form');
 
 let currentFilter = Filter.DEFAULT;
 let debounceTimeout = null;
 
-const shuffleArray = (array) => {
-  const result = [...array];
-  for (let i = result.length - 1; i > 0; i--) {
+const shufflePhotos = (photos) => {
+  const shuffledPhotos = [...photos];
+  for (let i = shuffledPhotos.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
+    [shuffledPhotos[i], shuffledPhotos[j]] = [shuffledPhotos[j], shuffledPhotos[i]];
   }
-  return result;
+  return shuffledPhotos;
 };
 
 const getFilteredPhotos = (photos, filter) => {
   switch (filter) {
     case Filter.RANDOM:
-      return shuffleArray(photos).slice(0, RANDOM_PHOTOS_COUNT);
+      return shufflePhotos(photos).slice(0, RANDOM_PHOTOS_COUNT);
     case Filter.DISCUSSED:
-      return [...photos].sort((a, b) => b.comments.length - a.comments.length);
+      return [...photos].sort((firstPhoto, secondPhoto) => secondPhoto.comments.length - firstPhoto.comments.length);
     case Filter.DEFAULT:
     default:
       return photos;
@@ -35,15 +35,11 @@ const getFilteredPhotos = (photos, filter) => {
 };
 
 const setActiveFilter = (filterId) => {
-  const activeButton = filtersElement.querySelector('.img-filters__button--active');
-  if (activeButton) {
-    activeButton.classList.remove('img-filters__button--active');
-  }
+  const activeButtonElement = filtersElement.querySelector('.img-filters__button--active');
+  activeButtonElement.classList.remove('img-filters__button--active');
 
-  const newActiveButton = filtersElement.querySelector(`#${filterId}`);
-  if (newActiveButton) {
-    newActiveButton.classList.add('img-filters__button--active');
-  }
+  const newActiveButtonElement = filtersElement.querySelector(`#${filterId}`);
+  newActiveButtonElement.classList.add('img-filters__button--active');
 
   currentFilter = filterId;
 };
@@ -58,7 +54,7 @@ const showFilters = () => {
 };
 
 const initFilters = (photos, renderCallback) => {
-  filtersForm.addEventListener('click', (evt) => {
+  filtersFormElement.addEventListener('click', (evt) => {
     if (!evt.target.classList.contains('img-filters__button')) {
       return;
     }
@@ -73,4 +69,4 @@ const initFilters = (photos, renderCallback) => {
   });
 };
 
-export {showFilters, initFilters, Filter};
+export {showFilters, initFilters};

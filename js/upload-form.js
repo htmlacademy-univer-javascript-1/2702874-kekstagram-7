@@ -2,59 +2,34 @@ import {Scale} from './scale.js';
 import {Effects} from './effects.js';
 import {sendData} from './api.js';
 
-const uploadForm = document.querySelector('.img-upload__form');
-const uploadInput = document.querySelector('.img-upload__input');
-const uploadOverlay = document.querySelector('.img-upload__overlay');
-const uploadCancel = document.querySelector('.img-upload__cancel');
-const hashtagInput = document.querySelector('.text__hashtags');
-const descriptionInput = document.querySelector('.text__description');
-const submitButton = document.querySelector('.img-upload__submit');
-const previewImage = document.querySelector('.img-upload__preview img');
-const effectPreviews = document.querySelectorAll('.effects__preview');
-
-const pristine = new Pristine(uploadForm, {
-  classTo: 'img-upload__field-wrapper',
-  errorTextParent: 'img-upload__field-wrapper',
-});
-
 const MAX_HASHTAGS = 5;
 const MAX_DESCRIPTION_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[A-Za-zА-Яа-яЁё0-9]{1,19}$/;
 
-const isHashtagsValid = (value) => {
-  const hashtags = value
-    .trim()
-    .split(/\s+/)
-    .filter((tag) => tag.length > 0);
+const uploadFormElement = document.querySelector('.img-upload__form');
+const uploadInputElement = document.querySelector('.img-upload__input');
+const uploadOverlayElement = document.querySelector('.img-upload__overlay');
+const uploadCancelElement = document.querySelector('.img-upload__cancel');
+const hashtagInputElement = document.querySelector('.text__hashtags');
+const descriptionInputElement = document.querySelector('.text__description');
+const submitButtonElement = document.querySelector('.img-upload__submit');
+const previewImageElement = document.querySelector('.img-upload__preview img');
+const effectPreviewElements = document.querySelectorAll('.effects__preview');
 
-  if (hashtags.length === 0) {
-    return true;
-  }
+const pristine = new Pristine(uploadFormElement, {
+  classTo: 'img-upload__field-wrapper',
+  errorTextParent: 'img-upload__field-wrapper',
+});
 
-  if (hashtags.length > MAX_HASHTAGS) {
-    return false;
-  }
+let documentKeydownHandler = null;
 
-  for (const hashtag of hashtags) {
-    if (!HASHTAG_PATTERN.test(hashtag)) {
-      return false;
-    }
-  }
-
-  const lowercased = hashtags.map((tag) => tag.toLowerCase());
-  const unique = new Set(lowercased);
-  if (unique.size !== hashtags.length) {
-    return false;
-  }
-
-  return true;
-};
+const splitHashtags = (value) => value
+  .trim()
+  .split(/\s+/)
+  .filter((hashtag) => hashtag.length > 0);
 
 const getHashtagsErrorMessage = (value) => {
-  const hashtags = value
-    .trim()
-    .split(/\s+/)
-    .filter((tag) => tag.length > 0);
+  const hashtags = splitHashtags(value);
 
   if (hashtags.length === 0) {
     return '';
@@ -64,25 +39,24 @@ const getHashtagsErrorMessage = (value) => {
     return `Нельзя указать больше ${MAX_HASHTAGS} хэш-тегов`;
   }
 
-  for (const hashtag of hashtags) {
-    if (!HASHTAG_PATTERN.test(hashtag)) {
-      return 'Хэш-тег содержит недопустимые символы';
-    }
+  if (!hashtags.every((hashtag) => HASHTAG_PATTERN.test(hashtag))) {
+    return 'Хэш-тег содержит недопустимые символы';
   }
 
-  const lowercased = hashtags.map((tag) => tag.toLowerCase());
-  const unique = new Set(lowercased);
-  if (unique.size !== hashtags.length) {
+  const normalizedHashtags = hashtags.map((hashtag) => hashtag.toLowerCase());
+  if (new Set(normalizedHashtags).size !== hashtags.length) {
     return 'Хэш-теги повторяются';
   }
 
   return '';
 };
 
+const isHashtagsValid = (value) => getHashtagsErrorMessage(value) === '';
+
 const isDescriptionValid = (value) => value.length <= MAX_DESCRIPTION_LENGTH;
 
 pristine.addValidator(
-  hashtagInput,
+  hashtagInputElement,
   isHashtagsValid,
   getHashtagsErrorMessage,
   1,
@@ -90,7 +64,7 @@ pristine.addValidator(
 );
 
 pristine.addValidator(
-  descriptionInput,
+  descriptionInputElement,
   isDescriptionValid,
   `Длина комментария не может составлять больше ${MAX_DESCRIPTION_LENGTH} символов`,
   2,
@@ -99,7 +73,31 @@ pristine.addValidator(
 
 const isEscapeKey = (evt) => evt.key === 'Escape';
 
-const isInputFocused = () => document.activeElement === hashtagInput || document.activeElement === descriptionInput;
+const isInputFocused = () => document.activeElement === hashtagInputElement
+  || document.activeElement === descriptionInputElement;
+
+const resetForm = () => {
+  uploadFormElement.reset();
+  uploadInputElement.value = '';
+  pristine.reset();
+  Scale.reset();
+  Effects.reset();
+  previewImageElement.src = 'img/upload-default-image.jpg';
+  effectPreviewElements.forEach((previewElement) => {
+    previewElement.style.backgroundImage = '';
+  });
+};
+
+const closeUploadForm = () => {
+  uploadOverlayElement.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+
+  resetForm();
+
+  uploadCancelElement.removeEventListener('click', closeUploadForm);
+  document.removeEventListener('keydown', documentKeydownHandler);
+  documentKeydownHandler = null;
+};
 
 const onDocumentKeydown = (evt) => {
   if (isEscapeKey(evt) && !isInputFocused() && !document.querySelector('.error')) {
@@ -108,114 +106,72 @@ const onDocumentKeydown = (evt) => {
   }
 };
 
-const resetForm = () => {
-  uploadForm.reset();
-  uploadInput.value = '';
-  pristine.reset();
-  Scale.reset();
-  Effects.reset();
-  previewImage.src = 'img/upload-default-image.jpg';
-  effectPreviews.forEach((preview) => {
-    preview.style.backgroundImage = '';
-  });
-};
-
-function closeUploadForm() {
-  uploadOverlay.classList.add('hidden');
-  document.body.classList.remove('modal-open');
-
-  resetForm();
-
-  uploadCancel.removeEventListener('click', closeUploadForm);
-  document.removeEventListener('keydown', onDocumentKeydown);
-}
-
 const onUploadInputChange = () => {
-  if (uploadInput.files.length > 0) {
-    const file = uploadInput.files[0];
+  if (uploadInputElement.files.length > 0) {
+    const file = uploadInputElement.files[0];
     const fileURL = URL.createObjectURL(file);
 
-    previewImage.src = fileURL;
-    effectPreviews.forEach((preview) => {
-      preview.style.backgroundImage = `url(${fileURL})`;
+    previewImageElement.src = fileURL;
+    effectPreviewElements.forEach((previewElement) => {
+      previewElement.style.backgroundImage = `url(${fileURL})`;
     });
 
-    uploadOverlay.classList.remove('hidden');
+    uploadOverlayElement.classList.remove('hidden');
     document.body.classList.add('modal-open');
 
-    uploadCancel.addEventListener('click', closeUploadForm);
-    document.addEventListener('keydown', onDocumentKeydown);
+    uploadCancelElement.addEventListener('click', closeUploadForm);
+    documentKeydownHandler = onDocumentKeydown;
+    document.addEventListener('keydown', documentKeydownHandler);
   }
+};
+
+const showMessage = (templateSelector, messageClassName, innerClassName, buttonClassName) => {
+  const templateContent = document.querySelector(templateSelector).content.cloneNode(true);
+  const messageElement = templateContent.querySelector(`.${messageClassName}`);
+  const buttonElement = messageElement.querySelector(`.${buttonClassName}`);
+
+  document.body.append(messageElement);
+
+  const onMessageAction = (evt) => {
+    const isEscape = evt.type === 'keydown' && isEscapeKey(evt);
+    const isButtonClick = evt.type === 'click' && evt.target.closest(`.${buttonClassName}`);
+    const isOutsideClick = evt.type === 'click' && !evt.target.closest(`.${innerClassName}`);
+
+    if (!isEscape && !isButtonClick && !isOutsideClick) {
+      return;
+    }
+
+    if (isEscape) {
+      evt.preventDefault();
+    }
+
+    messageElement.remove();
+    document.removeEventListener('keydown', onMessageAction);
+    messageElement.removeEventListener('click', onMessageAction);
+    buttonElement.removeEventListener('click', onMessageAction);
+  };
+
+  buttonElement.addEventListener('click', onMessageAction);
+  document.addEventListener('keydown', onMessageAction);
+  messageElement.addEventListener('click', onMessageAction);
 };
 
 const showSuccessMessage = () => {
-  const successTemplate = document.querySelector('#success').content.cloneNode(true);
-  const successMessage = successTemplate.querySelector('.success');
-
-  document.body.append(successMessage);
-
-  function onEscapeKey(evt) {
-    if (isEscapeKey(evt)) {
-      evt.preventDefault();
-      onSuccessButtonClick();
-    }
-  }
-
-  function onOutsideClick(evt) {
-    if (!evt.target.closest('.success__inner')) {
-      onSuccessButtonClick();
-    }
-  }
-
-  function onSuccessButtonClick() {
-    successMessage.remove();
-    document.removeEventListener('keydown', onEscapeKey);
-    successMessage.removeEventListener('click', onOutsideClick);
-  }
-
-  successMessage.querySelector('.success__button').addEventListener('click', onSuccessButtonClick);
-  document.addEventListener('keydown', onEscapeKey);
-  successMessage.addEventListener('click', onOutsideClick);
+  showMessage('#success', 'success', 'success__inner', 'success__button');
 };
 
 const showErrorMessage = () => {
-  const errorTemplate = document.querySelector('#error').content.cloneNode(true);
-  const errorMessage = errorTemplate.querySelector('.error');
-
-  document.body.append(errorMessage);
-
-  function onEscapeKey(evt) {
-    if (isEscapeKey(evt)) {
-      evt.preventDefault();
-      onErrorButtonClick();
-    }
-  }
-
-  function onOutsideClick(evt) {
-    if (!evt.target.closest('.error__inner')) {
-      onErrorButtonClick();
-    }
-  }
-
-  function onErrorButtonClick() {
-    errorMessage.remove();
-    document.removeEventListener('keydown', onEscapeKey);
-    errorMessage.removeEventListener('click', onOutsideClick);
-  }
-
-  errorMessage.querySelector('.error__button').addEventListener('click', onErrorButtonClick);
-  document.addEventListener('keydown', onEscapeKey);
-  errorMessage.addEventListener('click', onOutsideClick);
+  showMessage('#error', 'error', 'error__inner', 'error__button');
 };
 
 const blockSubmitButton = () => {
-  submitButton.disabled = true;
-  submitButton.textContent = 'Отправляю...';
+  submitButtonElement.disabled = true;
+  submitButtonElement.textContent = 'Отправляю...';
 };
 
 const unblockSubmitButton = () => {
-  submitButton.disabled = false;
-  submitButton.textContent = 'Опубликовать';
+  submitButtonElement.disabled = false;
+  submitButtonElement.textContent = 'Опубликовать';
 };
 
 const onFormSubmit = (evt) => {
@@ -223,7 +179,7 @@ const onFormSubmit = (evt) => {
 
   if (pristine.validate()) {
     blockSubmitButton();
-    sendData(new FormData(uploadForm))
+    sendData(new FormData(uploadFormElement))
       .then(() => {
         closeUploadForm();
         showSuccessMessage();
@@ -236,8 +192,8 @@ const onFormSubmit = (evt) => {
 };
 
 const initUploadForm = () => {
-  uploadInput.addEventListener('change', onUploadInputChange);
-  uploadForm.addEventListener('submit', onFormSubmit);
+  uploadInputElement.addEventListener('change', onUploadInputChange);
+  uploadFormElement.addEventListener('submit', onFormSubmit);
   Scale.init();
   Effects.init();
 };

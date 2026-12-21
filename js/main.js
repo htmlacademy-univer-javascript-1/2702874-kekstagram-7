@@ -5,18 +5,18 @@ import {getData} from './api.js';
 import {showAlert} from './util.js';
 import {showFilters, initFilters} from './filters.js';
 
-const picturesContainer = document.querySelector('.pictures');
+const picturesContainerElement = document.querySelector('.pictures');
 
 const renderPhotos = (photos) => {
-  clearThumbnails(picturesContainer);
-  renderThumbnails(photos, picturesContainer);
+  clearThumbnails(picturesContainerElement);
+  renderThumbnails(photos, picturesContainerElement);
 
-  picturesContainer.addEventListener('click', (evt) => {
-    const thumbnail = evt.target.closest('.picture');
+  picturesContainerElement.addEventListener('click', (evt) => {
+    const thumbnailElement = evt.target.closest('.picture');
 
-    if (thumbnail) {
-      const photoId = Number(thumbnail.dataset.id);
-      const photo = photos.find((item) => item.id === photoId);
+    if (thumbnailElement) {
+      const photoId = Number(thumbnailElement.dataset.id);
+      const photo = photos.find((photoItem) => photoItem.id === photoId);
 
       if (photo) {
         openBigPicture(photo);
@@ -30,12 +30,12 @@ getData()
     renderPhotos(photos);
     showFilters();
     initFilters(photos, (filteredPhotos) => {
-      clearThumbnails(picturesContainer);
-      renderThumbnails(filteredPhotos, picturesContainer);
+      clearThumbnails(picturesContainerElement);
+      renderThumbnails(filteredPhotos, picturesContainerElement);
     });
   })
-  .catch((err) => {
-    showAlert(err.message);
+  .catch((error) => {
+    showAlert(error.message);
   });
 
 initUploadForm();

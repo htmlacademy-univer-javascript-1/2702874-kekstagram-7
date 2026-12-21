@@ -1,34 +1,34 @@
 const createThumbnail = (photo) => {
-  const template = document.querySelector('#picture').content;
-  const element = template.cloneNode(true);
+  const templateContent = document.querySelector('#picture').content;
+  const thumbnailFragment = templateContent.cloneNode(true);
 
-  const link = element.querySelector('.picture');
-  const img = element.querySelector('.picture__img');
-  const comments = element.querySelector('.picture__comments');
-  const likes = element.querySelector('.picture__likes');
+  const linkElement = thumbnailFragment.querySelector('.picture');
+  const imageElement = thumbnailFragment.querySelector('.picture__img');
+  const commentsElement = thumbnailFragment.querySelector('.picture__comments');
+  const likesElement = thumbnailFragment.querySelector('.picture__likes');
 
-  link.dataset.id = photo.id;
-  img.src = photo.url;
-  img.alt = photo.description;
-  comments.textContent = photo.comments.length;
-  likes.textContent = photo.likes;
+  linkElement.dataset.id = photo.id;
+  imageElement.src = photo.url;
+  imageElement.alt = photo.description;
+  commentsElement.textContent = photo.comments.length;
+  likesElement.textContent = photo.likes;
 
-  return element;
+  return thumbnailFragment;
 };
 
-const renderThumbnails = (photos, container) => {
-  const fragment = document.createDocumentFragment();
+const renderThumbnails = (photos, containerElement) => {
+  const thumbnailsFragment = document.createDocumentFragment();
 
   photos.forEach((photo) => {
-    fragment.append(createThumbnail(photo));
+    thumbnailsFragment.append(createThumbnail(photo));
   });
 
-  container.append(fragment);
+  containerElement.append(thumbnailsFragment);
 };
 
-const clearThumbnails = (container) => {
-  const thumbnails = container.querySelectorAll('.picture');
-  thumbnails.forEach((thumbnail) => thumbnail.remove());
+const clearThumbnails = (containerElement) => {
+  const thumbnailElements = containerElement.querySelectorAll('.picture');
+  thumbnailElements.forEach((thumbnailElement) => thumbnailElement.remove());
 };
 
 export {renderThumbnails, clearThumbnails};

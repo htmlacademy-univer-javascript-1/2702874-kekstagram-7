@@ -1,45 +1,43 @@
-const Scale = {
-  MIN: 25,
-  MAX: 100,
-  STEP: 25,
-  DEFAULT: 100,
+const SCALE_MIN = 25;
+const SCALE_MAX = 100;
+const SCALE_STEP = 25;
+const SCALE_DEFAULT = 100;
 
-  _value: 100,
-  _preview: null,
-  _valueControl: null,
+const Scale = {
+  value: SCALE_DEFAULT,
+  previewElement: null,
+  valueControlElement: null,
+  smallerButtonElement: null,
+  biggerButtonElement: null,
 
   init() {
-    this._preview = document.querySelector('.img-upload__preview img');
-    this._valueControl = document.querySelector('.scale__control--value');
-    this._smallerBtn = document.querySelector('.scale__control--smaller');
-    this._biggerBtn = document.querySelector('.scale__control--bigger');
+    this.previewElement = document.querySelector('.img-upload__preview img');
+    this.valueControlElement = document.querySelector('.scale__control--value');
+    this.smallerButtonElement = document.querySelector('.scale__control--smaller');
+    this.biggerButtonElement = document.querySelector('.scale__control--bigger');
 
-    this._smallerBtn.addEventListener('click', () => this.change(-this.STEP));
-    this._biggerBtn.addEventListener('click', () => this.change(this.STEP));
+    this.smallerButtonElement.addEventListener('click', () => this.change(-SCALE_STEP));
+    this.biggerButtonElement.addEventListener('click', () => this.change(SCALE_STEP));
 
     this.reset();
   },
 
   change(delta) {
-    const newValue = this._value + delta;
-    if (newValue >= this.MIN && newValue <= this.MAX) {
-      this._value = newValue;
-      this._apply();
+    const newValue = this.value + delta;
+    if (newValue >= SCALE_MIN && newValue <= SCALE_MAX) {
+      this.value = newValue;
+      this.apply();
     }
   },
 
-  _apply() {
-    this._valueControl.value = `${this._value}%`;
-    this._preview.style.transform = `scale(${this._value / 100})`;
+  apply() {
+    this.valueControlElement.value = `${this.value}%`;
+    this.previewElement.style.transform = `scale(${this.value / 100})`;
   },
 
   reset() {
-    this._value = this.DEFAULT;
-    this._apply();
-  },
-
-  getValue() {
-    return this._value;
+    this.value = SCALE_DEFAULT;
+    this.apply();
   }
 };
 
